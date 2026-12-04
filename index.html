@@ -23,7 +23,7 @@
     }
   } catch (e) {}
 })();
-window.MYEONSBANG_FIREBASE = {"apiKey": "AIzaSyA2HMcMdonN2FxNsduETGA4io_FHG_2RA4", "authDomain": "myeonsbang.firebaseapp.com", "projectId": "myeonsbang", "storageBucket": "myeonsbang.firebasestorage.app", "messagingSenderId": "933880268081", "appId": "1:933880268081:web:775643f48c0de3b460dc10"};
+window.MYEONSBANG_FIREBASE = {"authDomain": "myeonsbang.firebaseapp.com", "projectId": "myeonsbang", "storageBucket": "myeonsbang.firebasestorage.app", "messagingSenderId": "933880268081", "appId": "1:933880268081:web:775643f48c0de3b460dc10", "configUrl": "/api/config"};
 </script>
 <meta name="theme-color" content="#ffffff">
 <meta name="author" content="이정재">
@@ -965,6 +965,18 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
 .foot p { padding-top: 0; border-top: 0; }
 .foot p:first-child { padding-top: 24px; border-top: 1px solid var(--line); }
 
+/* ---------- 폼 안 개인정보 수집 안내, 체험판 안내 ---------- */
+.privacy-notice { display: grid; gap: 8px; margin: 0 0 4px; }
+.privacy-notice .notice-h { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.privacy-notice dl { display: grid; gap: 4px; margin: 0; }
+.privacy-notice dl > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; }
+.privacy-notice dt { color: var(--muted); font-weight: 600; }
+.privacy-notice dd { margin: 0; }
+.privacy-notice p { margin: 0; }
+.demo-cta { display: grid; gap: 10px; justify-items: start; margin-top: 24px; padding: 16px 18px; border: 1px dashed var(--line); border-radius: var(--r-sm); color: var(--body); font-size: 14.5px; line-height: 1.6; }
+.demo-cta p { margin: 0; }
+@media (max-width: 480px) { .privacy-notice dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
 </style>
 </head>
 <body>
@@ -1609,8 +1621,17 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
   }
 
   async function start() {
-    const cfg = root.MYEONSBANG_FIREBASE;
-    if (!cfg || !cfg.apiKey) throw new Error('no-config');
+    let cfg = root.MYEONSBANG_FIREBASE;
+    if (!cfg) throw new Error('no-config');
+    /* 웹 키는 페이지 원본에 두지 않고 서버(/api/config)에서 받아 온다 */
+    if (!cfg.apiKey && cfg.configUrl) {
+      const res = await withTimeout(fetch(cfg.configUrl, { headers: { Accept: 'application/json' } }), 10000);
+      const got = await res.json();
+      if (!got || typeof got.apiKey !== 'string' || !got.apiKey) throw new Error('no-config');
+      cfg = Object.assign({}, cfg, { apiKey: got.apiKey });
+      delete cfg.configUrl;
+    }
+    if (!cfg.apiKey) throw new Error('no-config');
     const mods = await Promise.all([
       import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')
     ]);
@@ -2242,6 +2263,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<form id="new-form" class="form" novalidate>'
       + '<h1>면스 모집 글 쓰기</h1>'
       + '<p class="lead">' + (live.state === 'off' ? '회사와' : '채용 공고와') + ' 직무, 모집 조건만 정하면 돼요. 올리면 단톡방에 붙일 문구를 바로 만들어 드려요.</p>'
+      + privacyNotice([['받는 항목', '고른 채용 공고, 직무, 면접 전형·날짜, 모집 조건, 소개 글'], ['쓰는 곳', '모집 글 목록에 누구나 볼 수 있게 올라가 스터디원을 모으는 데 써요'], ['주의', '소개 글에 실명·연락처·학교명은 적지 마세요. 글은 언제든 직접 지울 수 있어요.']])
 
       + '<fieldset class="group"><legend>면접 정보</legend>'
       + (live.state === 'off'
@@ -2633,7 +2655,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<div class="field"><label for="a-job">내 직무</label>' + jobSelect('a-job', u.job) + '</div>'
       + '<div class="field"><label for="a-intro">한 줄 소개 <span class="opt">(선택)</span></label><input id="a-intro" name="intro" maxlength="60" placeholder="예: 생산라인 실습 경험 있어요…" autocomplete="off" value="' + esc(u.intro || '') + '"></div>'
       + '<p class="check-line" id="a-check" aria-live="polite"></p>'
-      + '<p class="hint">실명·연락처·학교명은 적지 마세요.</p>'
+      + '<p class="hint">신청하면 닉네임, 직무, 한 줄 소개가 방장에게 보여요. 수락되면 방 멤버에게도 보여요. 실명·연락처·학교명은 적지 마세요. <a href="#privacy">개인정보 안내</a></p>'
       + '<div class="sheet-actions"><button type="button" class="btn" data-action="close-sheet">닫기</button>'
       + '<button type="submit" class="btn btn-primary" id="a-submit">' + verb + '</button></div>'
       + '</form>', 'a-job');
@@ -2727,6 +2749,8 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
     chat: '메시지를 보려면 로그인해 주세요.'
   };
   function field(id, label, attrs, hint) {
+    /* 로그인·가입 입력칸은 위의 개인정보 수집 안내와 이어 둔다 */
+    if (/^u-/.test(id)) attrs += ' aria-describedby="privacy-notice"';
     return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" ' + attrs + '>'
       + (hint ? '<p class="hint">' + hint + '</p>' : '') + '<p class="err" data-err="' + id.replace(/^[a-z]+-/, '') + '"></p></div>';
   }
@@ -2753,7 +2777,9 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<form id="auth-form" class="form" data-mode="' + mode + '" data-next="' + esc(next) + '" novalidate>'
       + '<h1>' + (signup ? '면스방 가입하기' : '면스방 로그인') + '</h1>'
       + '<p class="lead">' + (why ? esc(why) + ' ' : '') + (signup ? '아이디와 비밀번호만 정하면 바로 가입돼요. 메일이나 전화번호는 받지 않아요.' : '가입한 아이디와 비밀번호를 적어 주세요.') + '</p>'
-      + (signup ? '<p class="notice">가입할 때 받는 정보는 <strong>아이디, 닉네임, 비밀번호</strong>예요. 로그인하고, 스터디 방에서 서로를 알아보는 데만 써요. 비밀번호는 Google Firebase 인증이 따로 암호화해 보관해서 만든 사람도 볼 수 없어요. <a href="#privacy">개인정보 안내</a></p>' : '')
+      + privacyNotice(signup
+        ? [['받는 항목', '아이디, 닉네임, 비밀번호'], ['쓰는 곳', '로그인, 그리고 모집 글·신청·메시지에 누가 썼는지 표시'], ['보관', 'Google Firebase. 비밀번호는 암호화되어 만든 사람도 볼 수 없어요. 요청하면 지워요.'], ['받지 않는 것', '실명, 메일, 전화번호, 학교 이름']]
+        : [['받는 항목', '아이디, 비밀번호'], ['쓰는 곳', '가입한 본인인지 확인하는 데만 써요'], ['보관', '비밀번호는 Google Firebase 인증이 암호화해 보관해요. 만든 사람도 볼 수 없어요.']])
       + carry
       + field('u-username', '아이디', 'name="username" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="예: myeon_123…"',
         signup ? '영어 소문자, 숫자, 밑줄(_)로 4~16자' : '')
@@ -2766,7 +2792,10 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<p class="check-line bad" id="auth-msg" aria-live="polite"></p>'
       + '<div class="submit-bar"><button class="btn btn-primary btn-wide" type="submit">' + (signup ? '가입하기' : '로그인') + '</button></div>'
       + '<p class="auth-switch">' + (signup ? '이미 가입했나요? <a href="#login' + q + '">로그인</a>' : '처음이신가요? <a href="#signup' + q + '">가입하기</a>') + '</p>'
-      + '</form></div>';
+      + '</form>'
+      + (live.state !== 'off' ? '<div class="demo-cta"><p><strong>가입 없이 먼저 써 보고 싶다면</strong> 체험판에서 글쓰기, 참가 신청, 방장 수락, 채팅까지 끝까지 해 볼 수 있어요. 체험판 기록은 이 브라우저에만 남아요.</p>'
+        + '<a class="btn btn-small" href="/demo.html">체험판 열기</a></div>' : '')
+      + '</div>';
   }
   function submitAuth(form) {
     const signup = form.dataset.mode === 'signup';
@@ -3017,6 +3046,13 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '</fieldset>';
   }
   /* ---------- 프로필 수정 ---------- */
+  /* 폼 안에 두는 개인정보 수집 안내: 무엇을, 왜, 어디에 두는지 */
+  function privacyNotice(rows) {
+    return '<section class="notice privacy-notice" id="privacy-notice" aria-labelledby="privacy-notice-h">'
+      + '<h2 class="notice-h" id="privacy-notice-h">개인정보 수집 안내</h2><dl>'
+      + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('')
+      + '</dl><p><a href="#privacy">개인정보 안내 전체 보기</a></p></section>';
+  }
   /* ---------- 개인정보 안내 ---------- */
   function renderPrivacy() {
     const row = function (what, items, why) { return '<tr><th scope="row">' + what + '</th><td>' + items + '</td><td>' + why + '</td></tr>'; };
@@ -3050,7 +3086,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<form id="profile-form" class="form" novalidate>'
       + '<h1>프로필 수정</h1>'
       + '<p class="lead">닉네임을 바꿔도 이미 올린 글·신청·채팅에는 예전 닉네임이 그대로 보여요.</p>'
-      + '<p class="notice">지원 직무, 학과, 학년, 한 줄 소개, 스터디 정보는 모두 선택이에요. 적은 내용은 내가 올린 글의 신청자와 같은 방 멤버가 스터디 상대를 고를 때 볼 수 있어요. <a href="#privacy">개인정보 안내</a></p>'
+      + privacyNotice([['받는 항목', '지원 직무, 학과, 학년, 한 줄 소개, 스터디 정보 (모두 선택)'], ['쓰는 곳', '내 글의 신청자와 같은 방 멤버가 스터디 상대를 고를 때 참고'], ['보관', 'Google Firebase. 요청하면 지워요.']])
       + '<fieldset class="group"><legend>프로필</legend>'
       + '<div class="field"><span class="label">아이디</span><p class="static" translate="no">@' + esc(u.username) + ' <span class="muted">(바꿀 수 없어요)</span></p></div>'
       + '<div class="field"><label for="p-nick">닉네임</label><input id="p-nick" name="nick" maxlength="10" autocomplete="nickname" spellcheck="false" value="' + esc(u.nick) + '">'
