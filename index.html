@@ -26,6 +26,9 @@
 window.MYEONSBANG_FIREBASE = {"apiKey": "AIzaSyA2HMcMdonN2FxNsduETGA4io_FHG_2RA4", "authDomain": "myeonsbang.firebaseapp.com", "projectId": "myeonsbang", "storageBucket": "myeonsbang.firebasestorage.app", "messagingSenderId": "933880268081", "appId": "1:933880268081:web:775643f48c0de3b460dc10"};
 </script>
 <meta name="theme-color" content="#ffffff">
+<meta name="author" content="이정재">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142036'/%3E%3Ctext x='32' y='44' font-family='sans-serif' font-size='34' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%EB%A9%B4%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/og.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -947,6 +950,21 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
   .pk-item .pk-end { grid-column: 1; grid-row: auto; }
 }
 
+/* ---------- 만든 사람·출처 (바닥글), 개인정보 안내 ---------- */
+.foot { display: grid; gap: 6px; }
+.foot p { margin: 0; max-width: 72ch; }
+.foot .foot-about { color: var(--body); }
+.notice { margin: 0 0 4px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--soft); color: var(--body); font-size: 14px; line-height: 1.6; }
+.notice a { color: var(--accent-text); font-weight: 600; }
+.table-scroll { overflow-x: auto; }
+.info-table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.55; }
+.info-table th, .info-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.info-table thead th { color: var(--muted); font-size: 13px; font-weight: 600; }
+.info-table tbody th { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.prose .lead { margin-bottom: 4px; }
+.foot p { padding-top: 0; border-top: 0; }
+.foot p:first-child { padding-top: 24px; border-top: 1px solid var(--line); }
+
 </style>
 </head>
 <body>
@@ -960,7 +978,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
   </div>
 </header>
 <main id="view" class="wrap"><p class="loading">불러오는 중이에요…</p></main>
-<footer class="foot wrap"><p>면스방 · <a href="#jobs">채용 일정</a> · 실명·연락처·학교명은 적지 마세요.</p></footer>
+<footer class="foot wrap"><p class="foot-about"><strong>면스방</strong>은 서류 합격 후 같은 회사 면접을 준비하는 사람끼리 면접 스터디를 모으고 이야기하는 곳이에요.</p><p>만든 사람 <strong>이정재</strong> · 문의와 오류 제보 <a href="https://github.com/2001jeongjae/myeonsbang/issues" target="_blank" rel="noopener noreferrer">GitHub 이슈<span class="sr"> (새 창)</span></a> · <a href="#privacy">개인정보 안내</a></p><p>채용 공고 출처: 공공데이터포털의 잡알리오(재정경제부), 나라일터(인사혁신처), 클린아이(행정안전부·한국지역정보개발원) 채용정보 API. 일정은 바뀔 수 있으니 지원 전에 원문을 확인하세요.</p><p>글과 프로필에 실명·연락처·학교명은 적지 마세요.</p></footer>
 <div id="actionbar" class="actionbar" hidden></div>
 <div id="sheet-root" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -2735,6 +2753,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<form id="auth-form" class="form" data-mode="' + mode + '" data-next="' + esc(next) + '" novalidate>'
       + '<h1>' + (signup ? '면스방 가입하기' : '면스방 로그인') + '</h1>'
       + '<p class="lead">' + (why ? esc(why) + ' ' : '') + (signup ? '아이디와 비밀번호만 정하면 바로 가입돼요. 메일이나 전화번호는 받지 않아요.' : '가입한 아이디와 비밀번호를 적어 주세요.') + '</p>'
+      + (signup ? '<p class="notice">가입할 때 받는 정보는 <strong>아이디, 닉네임, 비밀번호</strong>예요. 로그인하고, 스터디 방에서 서로를 알아보는 데만 써요. 비밀번호는 Google Firebase 인증이 따로 암호화해 보관해서 만든 사람도 볼 수 없어요. <a href="#privacy">개인정보 안내</a></p>' : '')
       + carry
       + field('u-username', '아이디', 'name="username" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="예: myeon_123…"',
         signup ? '영어 소문자, 숫자, 밑줄(_)로 4~16자' : '')
@@ -2998,6 +3017,32 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '</fieldset>';
   }
   /* ---------- 프로필 수정 ---------- */
+  /* ---------- 개인정보 안내 ---------- */
+  function renderPrivacy() {
+    const row = function (what, items, why) { return '<tr><th scope="row">' + what + '</th><td>' + items + '</td><td>' + why + '</td></tr>'; };
+    view.innerHTML = '<a class="back" href="#board">← 모집 글</a>'
+      + '<article class="prose"><h1>개인정보 안내</h1>'
+      + '<p class="lead">면스방이 어떤 정보를 왜 받는지, 어디에 두는지 적었어요. 실명, 메일, 전화번호, 학교 이름은 받지 않아요.</p>'
+      + '<h2>받는 정보와 쓰는 곳</h2>'
+      + '<div class="table-scroll"><table class="info-table"><thead><tr><th scope="col">언제</th><th scope="col">받는 정보</th><th scope="col">쓰는 곳</th></tr></thead><tbody>'
+      + row('가입할 때 (필수)', '아이디, 닉네임, 비밀번호', '로그인, 글·신청·메시지에 누가 썼는지 표시')
+      + row('프로필 (선택)', '지원 직무, 학과, 학년, 한 줄 소개, 가능한 시간·진행 방식·관련 경험 같은 스터디 정보', '내 글의 신청자와 같은 방 멤버가 스터디 상대를 고를 때 참고')
+      + row('글을 올리거나 신청할 때', '고른 채용 공고, 면접 전형·날짜, 모집 조건, 신청 한마디', '모집 글 목록, 방장의 수락·거절')
+      + row('스터디 방', '보낸 메시지, 마지막으로 읽은 시각', '방 멤버끼리 대화, 읽음 표시')
+      + '</tbody></table></div>'
+      + '<h2>누가 볼 수 있나요</h2>'
+      + '<ul><li>모집 글(회사, 직무, 전형, 소개)은 누구나 볼 수 있어요.</li>'
+      + '<li>프로필은 로그인한 사람이 같은 글의 신청자·멤버를 눌렀을 때 보여요.</li>'
+      + '<li>메시지는 그 방 멤버만 읽을 수 있어요. 서버의 보안 규칙으로 막혀 있어요.</li></ul>'
+      + '<h2>어디에 두나요</h2>'
+      + '<p>Google Firebase(인증, Firestore 데이터베이스)에 저장해요. 비밀번호는 Firebase 인증이 암호화해 보관하고, 만든 사람도 볼 수 없어요. 이 브라우저에는 로그인 상태와 채용 일정 필터 설정만 남아요.</p>'
+      + '<h2>지우고 싶을 때</h2>'
+      + '<p>글은 내 글 화면에서 직접 지울 수 있어요. 계정과 프로필, 메시지를 모두 지우고 싶으면 <a href="https://github.com/2001jeongjae/myeonsbang/issues" target="_blank" rel="noopener noreferrer">GitHub 이슈<span class="sr"> (새 창)</span></a>에 아이디를 적어 요청해 주세요. 확인한 뒤 지워 드려요.</p>'
+      + '<h2>만든 사람</h2>'
+      + '<p>이정재 · 문의와 오류 제보는 GitHub 이슈로 받아요.</p>'
+      + '</article>';
+  }
+
   function renderProfile() {
     const u = S.me();
     if (!u.signedIn) { renderAuth('login', 'profile'); return; }
@@ -3005,6 +3050,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<form id="profile-form" class="form" novalidate>'
       + '<h1>프로필 수정</h1>'
       + '<p class="lead">닉네임을 바꿔도 이미 올린 글·신청·채팅에는 예전 닉네임이 그대로 보여요.</p>'
+      + '<p class="notice">지원 직무, 학과, 학년, 한 줄 소개, 스터디 정보는 모두 선택이에요. 적은 내용은 내가 올린 글의 신청자와 같은 방 멤버가 스터디 상대를 고를 때 볼 수 있어요. <a href="#privacy">개인정보 안내</a></p>'
       + '<fieldset class="group"><legend>프로필</legend>'
       + '<div class="field"><span class="label">아이디</span><p class="static" translate="no">@' + esc(u.username) + ' <span class="muted">(바꿀 수 없어요)</span></p></div>'
       + '<div class="field"><label for="p-nick">닉네임</label><input id="p-nick" name="nick" maxlength="10" autocomplete="nickname" spellcheck="false" value="' + esc(u.nick) + '">'
@@ -3512,6 +3558,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
     const c = /^chat-([a-z0-9]{4,16})$/.exec(h);
     if (c) return { route: 'room', postId: c[1] };
     if (h === 'me') return { route: 'me' };
+    if (h === 'privacy') return { route: 'privacy' };
     if (h === 'profile') return { route: 'profile' };
     const m = /^post-([a-z0-9]{4,16})$/.exec(h);
     if (m) return { route: 'post', postId: m[1] };
@@ -3547,6 +3594,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
     else if (ui.route === 'chat') renderChatList();
     else if (ui.route === 'profile') renderProfile();
     else if (ui.route === 'room') renderRoom();
+    else if (ui.route === 'privacy') renderPrivacy();
     else { renderBoard(); syncBoardUrl(); }
   }
   function route() {

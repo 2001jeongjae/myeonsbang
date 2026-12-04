@@ -1,0 +1,27 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
+      ]
+    }
+  ],
+  "redirects": [
+    { "source": "/messages", "destination": "/#chat", "permanent": false },
+    { "source": "/chat", "destination": "/#chat", "permanent": false },
+    { "source": "/jobs", "destination": "/#jobs", "permanent": false },
+    { "source": "/board", "destination": "/#board", "permanent": false },
+    { "source": "/me", "destination": "/#me", "permanent": false },
+    { "source": "/mypage", "destination": "/#me", "permanent": false },
+    { "source": "/login", "destination": "/#login", "permanent": false },
+    { "source": "/signup", "destination": "/#signup", "permanent": false },
+    { "source": "/new", "destination": "/#new", "permanent": false },
+    { "source": "/privacy", "destination": "/#privacy", "permanent": false }
+  ]
+}
