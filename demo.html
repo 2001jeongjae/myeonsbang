@@ -959,6 +959,21 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
 .demo-cta p { margin: 0; }
 @media (max-width: 480px) { .privacy-notice dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 
+/* ---------- 가입: 개인정보 수집·이용 동의 ---------- */
+.consent { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--canvas); color: var(--body); font-size: 14px; line-height: 1.6; }
+.consent p { margin: 0; }
+.consent-h { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.consent-h .req { color: var(--accent-text); font-size: 13.5px; }
+.consent-table { font-size: 13.5px; }
+.consent-table th, .consent-table td { padding: 8px 10px; }
+.consent-notes { margin: 0; padding-left: 18px; display: grid; gap: 3px; color: var(--muted); font-size: 13.5px; }
+.consent .field { margin: 4px 0 0; }
+.consent-check { font-weight: 600; color: var(--ink); align-items: flex-start; }
+.consent-more { font-size: 13.5px; }
+.consent-more a { color: var(--accent-text); font-weight: 600; }
+.foot-privacy summary { cursor: pointer; color: var(--muted); }
+.foot-privacy p { margin-top: 4px; }
+
 </style>
 </head>
 <body>
@@ -2181,9 +2196,9 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       const ctl = field && $('input:not([type="hidden"]):not([hidden]), select, textarea', field);
       if (!ctl) return;
       if (msg) { ctl.setAttribute('aria-invalid', 'true'); ctl.setAttribute('aria-describedby', el.id); }
-      else { ctl.removeAttribute('aria-invalid'); ctl.removeAttribute('aria-describedby'); }
+      else { ctl.removeAttribute('aria-invalid'); if (ctl.dataset.desc) ctl.setAttribute('aria-describedby', ctl.dataset.desc); else ctl.removeAttribute('aria-describedby'); }
     });
-    const order = ['posting', 'company', 'job', 'stage', 'interviewDate', 'jobRule', 'joinMode', 'capacity', 'recruitStart', 'recruitEnd', 'mode', 'place', 'intro', 'username', 'nick', 'password', 'password2', 'current', 'next', 'next2'];
+    const order = ['posting', 'company', 'job', 'stage', 'interviewDate', 'jobRule', 'joinMode', 'capacity', 'recruitStart', 'recruitEnd', 'mode', 'place', 'intro', 'username', 'nick', 'password', 'password2', 'agree', 'current', 'next', 'next2'];
     const first = order.find(function (k) { return errors[k]; });
     if (first) {
       const el = $('[data-err="' + first + '"]', form);
@@ -2551,7 +2566,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
   };
   function field(id, label, attrs, hint) {
     /* 로그인·가입 입력칸은 위의 개인정보 수집 안내와 이어 둔다 */
-    if (/^u-/.test(id)) attrs += ' aria-describedby="privacy-notice"';
+    if (/^u-/.test(id)) attrs += ' aria-describedby="privacy-notice" data-desc="privacy-notice"';
     return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" ' + attrs + '>'
       + (hint ? '<p class="hint">' + hint + '</p>' : '') + '<p class="err" data-err="' + id.replace(/^[a-z]+-/, '') + '"></p></div>';
   }
@@ -2578,9 +2593,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<form id="auth-form" class="form" data-mode="' + mode + '" data-next="' + esc(next) + '" novalidate>'
       + '<h1>' + (signup ? '면스방 가입하기' : '면스방 로그인') + '</h1>'
       + '<p class="lead">' + (why ? esc(why) + ' ' : '') + (signup ? '아이디와 비밀번호만 정하면 바로 가입돼요. 메일이나 전화번호는 받지 않아요.' : '가입한 아이디와 비밀번호를 적어 주세요.') + '</p>'
-      + privacyNotice(signup
-        ? [['받는 항목', '아이디, 닉네임, 비밀번호'], ['쓰는 곳', '로그인, 그리고 모집 글·신청·메시지에 누가 썼는지 표시'], ['보관', 'Google Firebase. 비밀번호는 암호화되어 만든 사람도 볼 수 없어요. 요청하면 지워요.'], ['받지 않는 것', '실명, 메일, 전화번호, 학교 이름']]
-        : [['받는 항목', '아이디, 비밀번호'], ['쓰는 곳', '가입한 본인인지 확인하는 데만 써요'], ['보관', '비밀번호는 Google Firebase 인증이 암호화해 보관해요. 만든 사람도 볼 수 없어요.']])
+      + (signup ? '' : privacyNotice([['받는 항목', '아이디, 비밀번호'], ['쓰는 곳', '가입한 본인인지 확인하는 데만 써요'], ['보관', '비밀번호는 Google Firebase 인증이 암호화해 보관해요. 만든 사람도 볼 수 없어요.']]))
       + carry
       + field('u-username', '아이디', 'name="username" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="예: myeon_123…"',
         signup ? '영어 소문자, 숫자, 밑줄(_)로 4~16자' : '')
@@ -2589,7 +2602,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
         signup ? '영어와 숫자를 섞어 8자 이상' : '')
       + (signup ? field('u-password2', '비밀번호 확인', 'name="password2" type="password" maxlength="64" autocomplete="new-password"', '') : '')
       + '<label class="check show-pw" for="u-show"><input id="u-show" type="checkbox"> 비밀번호 보기</label>'
-      + (signup ? '<p class="note warn">메일을 받지 않아서 비밀번호를 잊으면 찾을 수 없어요. 꼭 기억해 두세요.</p>' : '')
+      + (signup ? '<p class="note warn">메일을 받지 않아서 비밀번호를 잊으면 찾을 수 없어요. 꼭 기억해 두세요.</p>' + signupConsent() : '')
       + '<p class="check-line bad" id="auth-msg" aria-live="polite"></p>'
       + '<div class="submit-bar"><button class="btn btn-primary btn-wide" type="submit">' + (signup ? '가입하기' : '로그인') + '</button></div>'
       + '<p class="auth-switch">' + (signup ? '이미 가입했나요? <a href="#login' + q + '">로그인</a>' : '처음이신가요? <a href="#signup' + q + '">가입하기</a>') + '</p>'
@@ -2607,7 +2620,9 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
     msg.textContent = '';
     if (signup) {
       const v = R.validateSignup(f);
-      if (!v.ok) { showErrors(form, v.errors); return; }
+      const agree = $('#u-agree');
+      if (!agree || !agree.checked) v.errors.agree = '개인정보 수집·이용에 동의해야 가입할 수 있어요.';
+      if (Object.keys(v.errors).length) { showErrors(form, v.errors); return; }
     } else {
       showErrors(form, {});
       if (!f.username.trim() || !f.password) {
@@ -2847,6 +2862,24 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '</fieldset>';
   }
   /* ---------- 프로필 수정 ---------- */
+  /* 가입할 때 받는 개인정보 수집·이용 동의 (필수): 항목, 목적, 보유 기간, 거부할 권리 */
+  function signupConsent() {
+    return '<section class="consent" id="privacy-notice" aria-labelledby="consent-h">'
+      + '<h2 class="consent-h" id="consent-h">개인정보 수집·이용 동의 <span class="req">(필수)</span></h2>'
+      + '<p>면스방은 회원가입과 서비스 이용을 위해 아래와 같이 개인정보를 받아요.</p>'
+      + '<div class="table-scroll"><table class="info-table consent-table"><thead><tr><th scope="col">수집 항목</th><th scope="col">이용 목적</th><th scope="col">보유·이용 기간</th></tr></thead><tbody>'
+      + '<tr><td>아이디, 닉네임, 비밀번호</td><td>회원 식별과 로그인, 모집 글·참가 신청·메시지에 작성자 표시</td><td>탈퇴(삭제) 요청 때까지. 요청하면 바로 지워요.</td></tr>'
+      + '</tbody></table></div>'
+      + '<ul class="consent-notes">'
+      + '<li>비밀번호는 Google Firebase 인증이 암호화해 보관해요. 만든 사람도 볼 수 없어요.</li>'
+      + '<li>실명, 메일, 전화번호, 학교 이름은 받지 않아요. 프로필 항목(직무, 학과 등)은 가입 뒤 원할 때만 적는 선택 항목이에요.</li>'
+      + '<li>동의하지 않을 수 있어요. 다만 동의하지 않으면 가입할 수 없어요. 가입 없이 둘러보려면 체험판을 쓰세요.</li>'
+      + '</ul>'
+      + '<div class="field"><label class="check consent-check" for="u-agree"><input id="u-agree" name="agree" type="checkbox" required aria-describedby="consent-h"> 위 내용을 읽었고, 개인정보 수집·이용에 동의해요. (필수)</label>'
+      + '<p class="err" data-err="agree"></p></div>'
+      + '<p class="consent-more"><a href="#privacy">개인정보 안내 전체 보기</a></p>'
+      + '</section>';
+  }
   /* 폼 안에 두는 개인정보 수집 안내: 무엇을, 왜, 어디에 두는지 */
   function privacyNotice(rows) {
     return '<section class="notice privacy-notice" id="privacy-notice" aria-labelledby="privacy-notice-h">'
