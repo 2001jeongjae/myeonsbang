@@ -992,6 +992,13 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
 .foot-privacy summary { cursor: pointer; color: var(--muted); }
 .foot-privacy p { margin-top: 4px; }
 
+/* ---------- 마이페이지 개인정보 수집 안내, 로그인 전 화면 ---------- */
+.me-privacy { display: grid; gap: 10px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.me-privacy h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.me-privacy p { margin: 0; }
+.guest-act { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 4px; }
+.hero-demo { margin: 14px 0 0; font-size: 15px; }
+
 </style>
 </head>
 <body>
@@ -2193,7 +2200,9 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
       + '<div class="hero-copy"><h1>서류 합격했다면<br>같은 회사 지원자와<br><em>면접 스터디</em></h1>'
       + '<p class="hero-sub">회사·직무·전형만 정해서 올리면, 조건이 맞는 사람이 바로 신청해요.</p>'
       + '<div class="hero-act"><a class="btn btn-primary btn-lg" href="#new">모집 글 쓰기</a>'
-      + '<button type="button" class="btn btn-lg" data-action="to-list">모집 글 보기</button></div></div>'
+      + '<button type="button" class="btn btn-lg" data-action="to-list">모집 글 보기</button></div>'
+      + (!S.me().signedIn && live.state !== 'off' ? '<p class="hero-demo"><a class="link" href="/demo.html">가입 없이 체험판에서 글쓰기부터 채팅까지 해 보기</a></p>' : '')
+      + '</div>'
       + '<div class="hero-art" aria-hidden="true"><div class="deck"></div>'
       + miniCard('m1 urgent', 'D-3', '생산기술 · 1차 실무', 'same', '온라인 · 바로 참가', 2, 4)
       + miniCard('m2', 'D-8', '직무 모두 다르게 · PT', 'diverse', '오프라인 · 방장 수락', 3, 5)
@@ -2891,7 +2900,7 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
   }
   function renderChatList() {
     const u = S.me();
-    if (!u.signedIn) { renderAuth('login', 'chat'); return; }
+    if (!u.signedIn) { renderGuestGate('chat'); return; }
     const now = Date.now();
     const rooms = S.rooms().sort(function (a, b) {
       return (b.last ? b.last.at : b.post.createdAt) - (a.last ? a.last.at : a.post.createdAt);
@@ -3184,9 +3193,49 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
   }
 
   /* ---------- 내 활동 ---------- */
+  /* ---------- 마이페이지·메시지: 로그인 안 한 사람 ---------- */
+  /* 개인정보 수집 안내 (마이페이지에 늘 보인다): 항목, 목적, 기간, 거부할 권리 */
+  function privacySectionHtml() {
+    const row = function (a, b, c, d) { return '<tr><th scope="row">' + a + '</th><td>' + b + '</td><td>' + c + '</td><td>' + d + '</td></tr>'; };
+    return '<section class="me-privacy" id="privacy-notice" aria-labelledby="me-privacy-h">'
+      + '<h2 id="me-privacy-h">개인정보 수집 안내</h2>'
+      + '<p class="muted">면스방이 받는 개인정보와 그 이유예요. 실명, 메일, 전화번호, 학교 이름은 받지 않아요.</p>'
+      + '<div class="table-scroll"><table class="info-table"><thead><tr><th scope="col">언제</th><th scope="col">수집 항목</th><th scope="col">이용 목적</th><th scope="col">보유·이용 기간</th></tr></thead><tbody>'
+      + row('회원가입 (필수)', '아이디, 닉네임, 비밀번호', '회원 식별과 로그인, 글·신청·메시지에 작성자 표시', '탈퇴(삭제) 요청 때까지')
+      + row('프로필 (선택)', '지원 직무, 학과, 학년, 한 줄 소개, 스터디 정보', '신청자·방 멤버가 스터디 상대를 고를 때 참고', '직접 지우거나 탈퇴 요청 때까지')
+      + row('글·신청', '고른 채용 공고, 면접 전형·날짜, 모집 조건, 신청 한마디', '모집 글 목록, 방장의 수락·거절', '글을 지우거나 탈퇴 요청 때까지')
+      + row('스터디 방', '보낸 메시지, 마지막으로 읽은 시각', '방 멤버끼리 대화, 읽음 표시', '탈퇴 요청 때까지')
+      + '</tbody></table></div>'
+      + '<ul class="consent-notes"><li>비밀번호는 Google Firebase 인증이 암호화해 보관해서 만든 사람도 볼 수 없어요.</li>'
+      + '<li>가입할 때 위 필수 항목에 동의를 받아요. 동의하지 않을 수 있지만, 그러면 가입할 수 없어요. 체험판은 가입 없이 쓸 수 있어요.</li>'
+      + '<li>지우고 싶으면 <a href="https://github.com/2001jeongjae/myeonsbang/issues" target="_blank" rel="noopener noreferrer">GitHub 이슈<span class="sr"> (새 창)</span></a>에 아이디를 적어 요청해 주세요.</li></ul>'
+      + '<p><a class="link" href="#privacy">개인정보 안내 전체 보기</a></p></section>';
+  }
+  /* 체험판으로 가는 안내: 가입 없이 글쓰기 → 신청 → 수락 → 채팅을 끝까지 해 본다 */
+  function demoCtaHtml(path) {
+    if (live.state === 'off') return '';
+    return '<div class="demo-cta"><p><strong>가입 없이 먼저 써 보고 싶다면</strong> 체험판에서 모집 글 쓰기, 참가 신청, 방장 수락, 방 채팅까지 끝까지 해 볼 수 있어요. 위쪽 ‘지금 사용자’를 바꾸면 방장과 신청자를 오가며 해 볼 수 있어요. 기록은 이 브라우저에만 남아요.</p>'
+      + '<a class="btn btn-primary btn-small" href="/demo.html' + (path || '') + '">체험판 열기</a></div>';
+  }
+  function renderMeGuest() {
+    view.innerHTML = '<h1 class="page-h">마이페이지</h1>'
+      + '<p class="lead">로그인하면 내가 올린 글, 신청한 글, 프로필을 여기서 관리해요.</p>'
+      + '<div class="row-start guest-act"><a class="btn btn-primary" href="#login?next=me">로그인</a><a class="btn" href="#signup?next=me">가입하기</a></div>'
+      + demoCtaHtml('#me')
+      + privacySectionHtml();
+  }
+  function renderGuestGate(which) {
+    const t = which === 'chat'
+      ? ['메시지', '참가한 스터디 방의 대화가 여기에 모여요. 방장이 수락하면 그 방 멤버끼리 실시간으로 이야기하고, 상대가 읽으면 숫자 1이 사라져요.']
+      : ['', ''];
+    view.innerHTML = '<h1 class="page-h">' + t[0] + '</h1><p class="lead">' + t[1] + '</p>'
+      + '<div class="row-start guest-act"><a class="btn btn-primary" href="#login?next=' + which + '">로그인</a><a class="btn" href="#signup?next=' + which + '">가입하기</a></div>'
+      + demoCtaHtml('#' + which);
+  }
+
   function renderMe() {
     const u = S.me();
-    if (!u.signedIn) { renderAuth('login', 'me'); return; }
+    if (!u.signedIn) { renderMeGuest(); return; }
     const posts = S.posts().sort(function (a, b) { return b.createdAt - a.createdAt; });
     const hosting = posts.filter(function (p) { return p.hostId === u.uid; });
     const joined = posts.filter(function (p) { return p.hostId !== u.uid && (R.memberOf(p, u.uid) || R.applicationOf(p, u.uid)); });
@@ -3223,7 +3272,8 @@ body:not(.entered) .hero[data-enter] .mini.m2 { animation: rise-m2 .7s .22s var(
         : '<p class="muted">아직 올린 모집이 없어요. <a href="#new">모집 글 쓰기</a></p>') + '</section>'
       + '<section class="d-sec"><h2>내가 신청한 모집 <span class="num">' + joined.length + '</span></h2>'
       + (joined.length ? '<ol class="tickets">' + joined.map(function (p) { return ticket(p, myChip(p)); }).join('') + '</ol>'
-        : '<p class="muted">아직 신청한 모집이 없어요. <a href="#board">모집 글 보기</a></p>') + '</section>';
+        : '<p class="muted">아직 신청한 모집이 없어요. <a href="#board">모집 글 보기</a></p>') + '</section>'
+      + privacySectionHtml();
   }
 
   /* ---------- 채용 일정 ---------- */
